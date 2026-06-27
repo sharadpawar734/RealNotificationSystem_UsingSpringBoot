@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Real-Time Notifications</title>
+</head>
+<body>
+
+<h1>Real-Time Notifications</h1>
+
+<p id="status">Connecting...</p>
+
+<ul id="notifications"></ul>
+
+<script>
+    const status = document.getElementById("status");
+    const notifications = document.getElementById("notifications");
+
+    const eventSource = new EventSource(
+        "http://localhost:8080/notifications"
+    );
+
+    eventSource.onopen = () => {
+        status.textContent = "Connected to SSE Server";
+        console.log("Connected to SSE");
+    };
+
+<!--    eventSource.onmessage = (event) => {-->
+<!--        console.log("Received:", event.data);-->
+
+<!--        const notification = JSON.parse(event.data);-->
+
+<!--        const li = document.createElement("li");-->
+
+<!--        const time = new Date(-->
+<!--            notification.timeStamp-->
+<!--        ).toLocaleTimeString();-->
+
+<!--        li.textContent =-->
+<!--            `${notification.message} (${time})`;-->
+
+<!--        notifications.prepend(li);-->
+<!--    };-->
+
+ eventSource.onmessage = (event) => {
+
+        console.log("Received:", event.data);
+
+        const notification =
+            JSON.parse(event.data);
+
+        const li =
+            document.createElement("li");
+
+        li.textContent =
+            notification.message +
+            " | " +
+            new Date(
+                notification.timeStamp
+            ).toLocaleTimeString();
+
+        notificationList.prepend(li);
+    };
+
+    eventSource.onerror = (error) => {
+        console.error("SSE Error:", error);
+        status.textContent = "Connection Lost";
+    };
+</script>
+
+</body>
+</html>
